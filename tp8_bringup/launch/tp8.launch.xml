@@ -1,0 +1,23 @@
+<launch>
+
+    <let name="urdf_path" value="$(find-pkg-share tp8_description)/urdf/tp8.urdf.xacro" />
+    <let name="rviz_path" value="$(find-pkg-share tp8_bringup)/rviz/nav_config.rviz" />
+
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description" value="$(command 'xacro $(var urdf_path)')" />
+        <param name="use_sim_time" value="true" />
+    </node>
+
+    <node pkg="rviz2" exec="rviz2" output="screen" args="-d $(var rviz_path)" />
+
+    <include file="$(find-pkg-share gazebo_ros)/launch/gazebo.launch.py">
+        <arg name="world" value="$(find-pkg-share tp8_bringup)/worlds/campus.world" />
+    </include>
+
+    <node pkg="gazebo_ros" exec="spawn_entity.py" output="screen"
+        args="-topic robot_description -entity tp8_p -x 0.2 -y 0.2 -Y 1.5" />
+
+    <!-- including the map_frame launch file to initialize the map and nav2 stack -->
+    <include file="$(find-pkg-share tp8_bringup)/launch/map_frame.launch.py" />
+
+</launch>

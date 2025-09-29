@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="grass">
+    <static>true</static>
+    <link name="link">
+      <pose>0 0 0.0 0 0 0</pose>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://grass/meshes/grass.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="collision">
+        <geometry>
+          <mesh>
+            <uri>model://grass/meshes/grass.dae</uri>
+          </mesh>
+        </geometry>
+        <surface>
+          <contact> <ode> <kp>1e15</kp> <kd>1e13</kd> </ode> </contact>
+          <friction>
+            <ode>
+              <mu>1.0</mu> <!-- static friction coefficient -->
+              <mu2>0.9</mu2> <!-- dynamic friction coefficient (usually lower than static coeff) -->
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+  </model>
+</sdf>

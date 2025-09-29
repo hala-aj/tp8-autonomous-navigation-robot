@@ -1,0 +1,175 @@
+# local ekf
+ekf_filter_odom:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 30.0
+    sensor_timeout: 0.1
+    # ignore effects of small variations in the ground plane
+    # true = no 3D information will be used in the state estimate
+    two_d_mode: true
+    transform_time_offset: 0.0
+    # how long tf listener should wait for a tf to become available
+    transform_timeout: 0.0
+    reset_on_time_jump: true
+
+    # outputs
+    publish_tf: true
+    # echo the /diagnostics topic if there's any trouble
+    print_diagnostics: true
+    publish_acceleration: false
+
+    # frame configuration
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # odometry source
+    odom0: /odom
+    odom0_config: [true, true, false,   # x y z
+                   false, false, true,  # r p y
+                   true, true, false,   # x_dot, y_dot, z_dot velocity
+                   false, false, true,  # roll_dot, pitch_dot, yaw_dot
+                   false, false, false  # x_ddot, y_ddot, z_ddot acceleration
+                  ]
+
+    # odom settings
+    odom0_differential: false # advanced setting for measuring pose with two sensors
+    odom0_queue_size: 10
+    odom0_pose_rejection_threshold: 5.0
+    odom0_twist_rejection_threshold: 1.0
+
+    # imu source
+    imu0: /imu/data
+    imu0_config:  [false, false, false,   # position
+                   false, false, true,    # orientation
+                   false, false, false,   # linear velocity
+                   false, false, true,    # angular velocity
+                   false, false, false    # linear acceleration
+                  ]
+
+    # imu settings
+    imu0_differential: false
+    imu0_queue_size: 10
+    imu0_pose_rejection_threshold: 0.8
+    imu0_twist_rejection_threshold: 0.8
+    imu0_linear_acceleration_rejection_threshold: 0.8
+    imu0_remove_gravitational_acceleration: true
+
+    # process noise for better stability
+    process_noise_covariance: [0.02, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.02,   0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.06,   0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.03,   0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.03,   0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.03,   0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.01,    0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.01,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.04,   0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.005,  0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.005,  0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.01,   0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.005,  0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.005,  0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.01]
+
+# global ekf - produces odometry in map frame
+ekf_filter_map:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 10.0  
+    sensor_timeout: 0.2
+    two_d_mode: true
+    transform_time_offset: 0.0
+    transform_timeout: 0.0
+    reset_on_time_jump: true
+
+    # outputs
+    print_diagnostics: true
+    publish_tf: true
+    publish_acceleration: false
+
+    # frame configuration
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: map  
+
+    # odometry source 
+    odom0: /odometry/local
+    odom0_config: [true, true, false,    # x y z
+                    false, false, true,  # r p y
+                    true, true, false,   # x_dot, y_dot, z_dot velocity
+                    false, false, true,  # roll_dot, pitch_dot, yaw_dot
+                    false, false, false  # x_ddot, y_ddot, z_ddot acceleration
+                  ]
+
+    # odom0 settings
+    odom0_differential: false
+    odom0_queue_size: 10
+    odom0_pose_rejection_threshold: 2.0 
+    odom0_twist_rejection_threshold: 1.0
+
+    # GPS odometry source
+    odom1: /odometry/gps
+    odom1_config: [true, true, false,    
+                    false, false, false, 
+                    false, false, false, 
+                    false, false, false, 
+                    false, false, false  
+                  ]
+
+    # odom1 settings
+    odom1_differential: false
+    odom1_queue_size: 5
+    odom1_pose_rejection_threshold: 5.0
+    odom1_twist_rejection_threshold: 2.0
+
+    process_noise_covariance: [0.1,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.1,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.06,   0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.03,   0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.03,   0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.05,   0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.02,    0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.02,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.04,   0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.01,   0.0,    0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.01,   0.0,    0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.015,  0.0,    0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.01,   0.0,    0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.01,   0.0,
+                               0.0,  0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.015]
+
+# gps transform node
+navsat_transform:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 10.0
+    delay: 5.0
+
+    # input topics
+    imu_topic: /imu/data
+    gps_topic: /gps/fix
+    odometry_topic: /odometry/local
+
+    # output topic
+    gps_odom_topic: /odometry/gps
+
+    # frame configuration
+    map_frame_id: map
+    odom_frame_id: odom
+    base_link_frame_id: base_footprint
+    world_frame_id: map
+
+    # datum configuration - Istanbul coordinates
+    datum: [41.068853, 28.944971, 0.0]
+    wait_for_datum: false
+
+    # settings
+    zero_altitude: true
+    broadcast_cartesian_transform: false
+    yaw_offset: 0.0 
+    publish_filtered_gps: true
+    use_odometry_yaw: true  
+    magnetic_declination_radians: 0.052
